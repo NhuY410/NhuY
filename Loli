@@ -1,0 +1,132 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- SERVICES
+local Players = game:GetService("Players")
+local RS = game:GetService("ReplicatedStorage")
+
+local lp = Players.LocalPlayer
+local serverRemote = RS:WaitForChild("Remotes"):WaitForChild("Serverside")
+
+local State = {
+    AutoObservation = true,
+    AutoM1 = false,
+    AutoTeleportMob = false
+}
+
+-- UI
+local Window = Rayfield:CreateWindow({
+    Name = "lolii",
+    LoadingTitle = "con loli biết bayy",
+    LoadingSubtitle = "bay bay",
+    ConfigurationSaving = { Enabled = false }
+})
+
+local Tab = Window:CreateTab("Haki", 4483362458)
+
+Tab:CreateToggle({
+    Name = "Auto Observation Haki",
+    CurrentValue = true,
+    Callback = function(Value)
+        State.AutoObservation = Value
+    end,
+})
+
+Tab:CreateToggle({
+    Name = "Auto M1 (0.25s)",
+    CurrentValue = false,
+    Callback = function(Value)
+        State.AutoM1 = Value
+    end,
+})
+
+Tab:CreateToggle({
+    Name = "Auto Teleport Dungeon Mob",
+    CurrentValue = false,
+    Callback = function(Value)
+        State.AutoTeleportMob = Value
+    end,
+})
+
+-- ===== spam haki =====
+local function enableHaki()
+    serverRemote:FireServer("Server", "Misc", "Haki", 1)
+end
+
+enableHaki()
+
+lp.CharacterAdded:Connect(function()
+    task.wait(1)
+    enableHaki()
+end)
+
+-- ===== AUTO OBSERVATION =====
+task.spawn(function()
+    while task.wait(1) do
+        if State.AutoObservation then
+            serverRemote:FireServer("Server", "Misc", "Observation", 1)
+        end
+    end
+end)
+
+-- ===== tốc độ đánh loli =====
+task.spawn(function()
+    while task.wait(0.2) do
+        if State.AutoM1 then
+            local args = {
+                "Server",
+                "Sword",
+                "M1s",
+                "Dragon Slayer",
+                1
+            }
+            serverRemote:FireServer(unpack(args))
+        end
+    end
+end)
+
+-- ===== AUTO TELEPORT DUNGEON MOB =====
+task.spawn(function()
+    while task.wait(0.5) do
+        if State.AutoTeleportMob then
+            
+            local character = lp.Character
+            if not character then continue end
+            
+            local hrp = character:FindFirstChild("HumanoidRootPart")
+            if not hrp then continue end
+            
+            local mobFolder = workspace:FindFirstChild("Main")
+            if not mobFolder then continue end
+            
+            mobFolder = mobFolder:FindFirstChild("Characters")
+            if not mobFolder then continue end
+            
+            mobFolder = mobFolder:FindFirstChild("Dungeon")
+            if not mobFolder then continue end
+            
+            mobFolder = mobFolder:FindFirstChild("Mob")
+            if not mobFolder then continue end
+            
+            local targetNames = {
+                "Knight1",
+                "Knight2",
+                "Knight3",
+                "KnightRage1",
+                "KnightRage2",
+                "KnightRage3"
+            }
+
+            for _, mob in pairs(mobFolder:GetChildren()) do
+                if table.find(targetNames, mob.Name) then
+                    
+                    local targetPart = mob:FindFirstChild("HumanoidRootPart") or mob:FindFirstChild("Head")
+                    
+                    if targetPart then
+                        hrp.CFrame = targetPart.CFrame + Vector3.new(0, 0, 3)
+                        task.wait(1)
+                    end
+                end
+            end
+        end
+    end
+end)
